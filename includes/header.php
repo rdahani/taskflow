@@ -92,6 +92,12 @@ if (defined('APP_URL')) {
       <span class="nav-label">Kanban</span>
     </a>
 
+    <a href="<?= APP_URL ?>/pages/tasks/personal.php"
+       class="nav-link <?= strpos($path,'tasks/personal')!==false ? 'active' : '' ?>">
+      <span class="nav-icon"><i class="fa-solid fa-lock"></i></span>
+      <span class="nav-label">Tâches personnelles</span>
+    </a>
+
     <a href="<?= APP_URL ?>/pages/messages/index.php"
        class="nav-link <?= strpos($path,'messages/')!==false ? 'active' : '' ?>">
       <span class="nav-icon"><i class="fa-solid fa-comments"></i></span>
