@@ -28,9 +28,10 @@ $where  = ['1=1'];
 $params = [];
 
 if ($currentUser['role'] === 'employe') {
-    $where[] = "ta.user_id = ?";
+    $where[] = "(ta.user_id = ? OR t.createur_id = ?)";
     $params[] = $currentUser['id'];
-    $join = "JOIN taches_assignees ta ON ta.tache_id = t.id";
+    $params[] = $currentUser['id'];
+    $join = "LEFT JOIN taches_assignees ta ON ta.tache_id = t.id";
 } elseif (in_array($currentUser['role'], ['superviseur','chef_dept'])) {
     if ($currentUser['departement_id']) {
         $where[] = "t.departement_id = ?";

@@ -15,12 +15,12 @@ if ($currentUser['role'] === 'employe') {
         (SELECT GROUP_CONCAT(CONCAT(u2.prenom,' ',u2.nom) SEPARATOR ', ')
          FROM taches_assignees ta2 JOIN users u2 ON u2.id=ta2.user_id WHERE ta2.tache_id=t.id) AS assignes
         FROM taches t
-        JOIN taches_assignees ta ON ta.tache_id=t.id
+        LEFT JOIN taches_assignees ta ON ta.tache_id=t.id
         LEFT JOIN departements d ON d.id=t.departement_id
-        WHERE ta.user_id=? AND t.statut NOT IN ('annule')
+        WHERE (ta.user_id=? OR t.createur_id=?) AND t.statut NOT IN ('annule')
         ORDER BY FIELD(t.priorite,'urgente','haute','normale','basse'), t.date_echeance ASC";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$currentUser['id']]);
+    $stmt->execute([$currentUser['id'], $currentUser['id']]);
 } elseif (in_array($currentUser['role'], ['superviseur','chef_dept'])) {
     if ($currentUser['departement_id']) {
         $sql = "SELECT t.*,d.nom AS dept_nom,
