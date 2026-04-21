@@ -28,10 +28,11 @@ $where  = ['1=1'];
 $params = [];
 
 if ($currentUser['role'] === 'employe') {
-    $where[] = "(ta.user_id = ? OR t.createur_id = ?)";
+    $scope = buildEmployeeTaskScopeSql('t', 'ta');
+    $where[] = $scope['where'];
     $params[] = $currentUser['id'];
     $params[] = $currentUser['id'];
-    $join = "LEFT JOIN taches_assignees ta ON ta.tache_id = t.id";
+    $join = $scope['join'];
 } elseif (in_array($currentUser['role'], ['superviseur','chef_dept'])) {
     if ($currentUser['departement_id']) {
         $where[] = "t.departement_id = ?";

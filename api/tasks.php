@@ -25,10 +25,11 @@ switch ($action) {
         $user = currentUser();
         $where = ['1=1']; $params = [];
         if ($user['role'] === 'employe') {
-            $where[] = '(ta.user_id = ? OR t.createur_id = ?)';
+            $scope = buildEmployeeTaskScopeSql('t', 'ta');
+            $where[] = $scope['where'];
             $params[] = $user['id'];
             $params[] = $user['id'];
-            $join = 'LEFT JOIN taches_assignees ta ON ta.tache_id=t.id';
+            $join = $scope['join'];
         } elseif (in_array($user['role'],['superviseur','chef_dept'])) {
             if ($user['departement_id']) {
                 $where[] = 't.departement_id = ?'; $params[] = $user['departement_id'];
@@ -68,10 +69,11 @@ switch ($action) {
         $join = '';
 
         if ($user['role'] === 'employe') {
-            $where[] = '(ta.user_id=? OR t.createur_id=?)';
+            $scope = buildEmployeeTaskScopeSql('t', 'ta');
+            $where[] = $scope['where'];
             $params[] = $user['id'];
             $params[] = $user['id'];
-            $join = 'LEFT JOIN taches_assignees ta ON ta.tache_id=t.id';
+            $join = $scope['join'];
         } elseif (in_array($user['role'],['superviseur','chef_dept'])) {
             if ($user['departement_id']) {
                 $where[] = 't.departement_id=?'; $params[]=$user['departement_id'];

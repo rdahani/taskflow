@@ -112,6 +112,25 @@ function escapeLike(string $value): string {
     return str_replace(['%', '_'], ['\\%', '\\_'], $value);
 }
 
+/**
+ * Build SQL fragments so employees can see assigned tasks and tasks they created.
+ *
+ * @return array{join:string,where:string}
+ */
+function buildEmployeeTaskScopeSql(string $taskAlias = 't', string $assignAlias = 'ta'): array {
+    if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $taskAlias)) {
+        throw new InvalidArgumentException('Alias de tâche invalide');
+    }
+    if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $assignAlias)) {
+        throw new InvalidArgumentException('Alias d’assignation invalide');
+    }
+
+    return [
+        'join' => "LEFT JOIN taches_assignees $assignAlias ON $assignAlias.tache_id = $taskAlias.id",
+        'where' => "($assignAlias.user_id = ? OR $taskAlias.createur_id = ?)",
+    ];
+}
+
 // ---------- Déconnexion ----------
 function logout(): void {
     session_unset();

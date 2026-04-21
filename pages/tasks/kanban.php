@@ -11,13 +11,14 @@ $pdo = getDB();
 
 // Construction requête selon rôle
 if ($currentUser['role'] === 'employe') {
+    $scope = buildEmployeeTaskScopeSql('t', 'ta');
     $sql = "SELECT DISTINCT t.*, d.nom AS dept_nom,
         (SELECT GROUP_CONCAT(CONCAT(u2.prenom,' ',u2.nom) SEPARATOR ', ')
          FROM taches_assignees ta2 JOIN users u2 ON u2.id=ta2.user_id WHERE ta2.tache_id=t.id) AS assignes
         FROM taches t
-        LEFT JOIN taches_assignees ta ON ta.tache_id=t.id
+        {$scope['join']}
         LEFT JOIN departements d ON d.id=t.departement_id
-        WHERE (ta.user_id=? OR t.createur_id=?) AND t.statut NOT IN ('annule')
+        WHERE {$scope['where']} AND t.statut NOT IN ('annule')
         ORDER BY FIELD(t.priorite,'urgente','haute','normale','basse'), t.date_echeance ASC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$currentUser['id'], $currentUser['id']]);
